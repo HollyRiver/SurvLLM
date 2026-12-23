@@ -15,9 +15,9 @@
 사용법 (프로젝트 루트에서):
     python analysis/check_covariate_format.py
 결과:
-    analysis/results/covariate_format_ok_rate_wide.csv — 공변량×모델 형식 준수율(%) wide 표
-    analysis/results/covariate_format_summary.csv   — 파일×공변량 집계 (subject_id/원문 없음)
-    analysis/results/covariate_format_failures.csv  — 실패 행 (subject_id 포함, git 제외)
+    analysis/format_results/covariate_format_ok_rate_wide.csv — 공변량×모델 형식 준수율(%) wide 표
+    analysis/format_results/covariate_format_summary.csv   — 파일×공변량 집계 (subject_id/원문 없음)
+    analysis/format_results/covariate_format_failures.csv  — 실패 행 (subject_id 포함, git 제외)
 """
 
 import argparse
@@ -29,7 +29,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INFERENCE_DIR = PROJECT_ROOT / "inference"
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "results"
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "format_results"
 
 # 비교 기준 SFT + 가장 최신 DPO/PPO x RLHF/RLAIF/RLAIF_minor 결과
 DEFAULT_TARGETS = (

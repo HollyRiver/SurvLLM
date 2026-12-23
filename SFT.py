@@ -26,7 +26,7 @@ import wandb
 import utils
 
 ## Zombie Process 발생 방지
-os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb sync --include-offline ./wandb/latest-run
+os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb beta sync wandb/latest-run
 wandb.init(project = "RLHF")
 
 torch.backends.cuda.matmul.allow_tf32 = True
@@ -221,4 +221,5 @@ if __name__ == "__main__":
     # current_folders = set(next(os.walk("wandb"))[1])
     # new_folders = current_folders - initial_folders
     # os.system(f"wandb sync --include-offline ./wandb/{list(current_folders)[0]}")
-    os.system(f"wandb sync --include-offline wandb/latest-run")
+    wandb.finish()      ## 기록을 닫아야 beta sync가 끝까지 읽을 수 있음
+    os.system("wandb beta sync wandb/latest-run")

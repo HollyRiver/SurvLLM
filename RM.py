@@ -12,6 +12,7 @@ from transformers import (
 import torch
 
 from peft import LoraConfig
+from utils.init_lora_from_adapter import init_lora_from_adapter
 
 from dataclasses import dataclass, field, fields
 import argparse
@@ -23,7 +24,7 @@ import random
 import numpy as np
 
 ## Zombie Process 발생 방지
-os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb sync --include-offline ./wandb/offline-*
+os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb beta sync wandb/latest-run
 wandb.init(project = "RLHF")
 
 torch.backends.cuda.matmul.allow_tf32 = True
@@ -36,6 +37,7 @@ class ScriptArguments:
     model_name: str = field(default = None, metadata = {"help": "base model ID"})
     multi_gpu: bool = field(default = False, metadata = {"help": "Multi-GPU 사용 여부"})
     name_tag: str = field(default = '', metadata = {"help": "dpo_***_dataset{tag}.json 형식으로 입력됨"})
+    adapter_name: str = field(default = None, metadata = {"help": "LoRA 초기값으로 사용할 SFT 어뎁터. 미지정 시 Base Model에서 시작"})
 
 @dataclass
 class LoraArguments:
@@ -157,6 +159,11 @@ def main(script_args, training_args, lora_kwargs):
         peft_config = peft_config
     )
 
+    ## SFT 어뎁터에서 시작하는 경우: LoRA 초기값만 교체 (score head는 그대로 랜덤 초기화)
+    if script_args.adapter_name is not None:
+        loaded = init_lora_from_adapter(trainer.model, script_args.adapter_name)
+        print(f"LoRA initialized from {script_args.adapter_name} ({loaded} tensors)")
+
     ## 학습이 중단된 경우 이어서 진행할 수 있도록 설정
     checkpoint = None
     if training_args.resume_from_checkpoint is not None:
@@ -193,4 +200,5 @@ if __name__ == "__main__":
     print("========== 학습 종료 ==========")
 
     ## ========== wandb 업로드 ==========
-    os.system(f"wandb sync --include-offline wandb/latest-run")
+    wandb.finish()      ## 기록을 닫아야 beta sync가 끝까지 읽을 수 있음
+    os.system("wandb beta sync wandb/latest-run")

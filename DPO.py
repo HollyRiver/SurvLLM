@@ -19,7 +19,7 @@ import random
 import numpy as np
 
 ## Zombie Process 발생 방지
-os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb sync --include-offline ./wandb/offline-*
+os.environ["WANDB_MODE"] = "offline"    ## 수동 업데이트: wandb beta sync wandb/latest-run
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 wandb.init(project = "RLHF")
 
@@ -195,4 +195,5 @@ if __name__ == "__main__":
     print("========== 학습 종료 ==========")
 
     ## ========== wandb 업로드 ==========
-    os.system(f"wandb sync --include-offline wandb/latest-run")
+    wandb.finish()      ## 기록을 닫아야 beta sync가 끝까지 읽을 수 있음
+    os.system("wandb beta sync wandb/latest-run")
